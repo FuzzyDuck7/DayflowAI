@@ -1,6 +1,7 @@
 
-import { NavLink, Outlet } from "react-router-dom";
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useState } from "react";
+import { useAuth } from "../context/useAuth";
 
 import {
   LayoutDashboard,
@@ -15,6 +16,7 @@ import {
   X,
   Settings,
   CircleHelp,
+  LogOut,
 } from "lucide-react";
 
 const navigation = [
@@ -29,6 +31,29 @@ const navigation = [
 
 export default function DashboardLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [logoutError, setLogoutError] = useState("");
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const displayName =
+    user?.user_metadata?.full_name ||
+    user?.email?.split("@")[0] ||
+    "DAYFLOW User";
+  const avatarLetter = displayName.charAt(0).toUpperCase();
+
+  async function handleLogout() {
+    setLogoutError("");
+    const { error } = await logout();
+
+    if (error) {
+      setLogoutError(error.message || "Could not log out.");
+      return;
+    }
+
+    setProfileOpen(false);
+    navigate("/login", { replace: true });
+  }
 
   return (
     <div className="app-shell">
@@ -107,6 +132,11 @@ export default function DashboardLayout() {
             Help & Support
           </button>
 
+          <button className="sidebar-footer-link" onClick={handleLogout}>
+            <LogOut size={17} />
+            Log out
+          </button>
+
           <div className="sidebar-version">
             DAYFLOW AI · VERSION 1.0
           </div>
@@ -138,7 +168,29 @@ export default function DashboardLayout() {
               })}
             </div>
 
-            <div className="profile-avatar">D</div>
+            <div className="profile-menu">
+              <button
+                className="profile-avatar"
+                type="button"
+                onClick={() => setProfileOpen((open) => !open)}
+                aria-label="Open profile menu"
+                aria-expanded={profileOpen}
+              >
+                {avatarLetter}
+              </button>
+
+              {profileOpen && (
+                <div className="profile-dropdown">
+                  <strong>{displayName}</strong>
+                  <span>{user?.email}</span>
+                  {logoutError && <p className="profile-error">{logoutError}</p>}
+                  <button type="button" onClick={handleLogout}>
+                    <LogOut size={16} />
+                    Log out
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </header>
 

@@ -1,16 +1,16 @@
 
 import { useState } from "react";
+import useSavedState from "../hooks/useSavedState";
+import { useAuth } from "../context/useAuth";
 
 import {
   CheckCircle2,
   Circle,
-  Clock3,
   CalendarDays,
   Wallet,
   TrendingUp,
   TrendingDown,
   Plus,
-  ArrowUpRight,
   ArrowRight,
   Sparkles,
   MoreHorizontal,
@@ -85,7 +85,9 @@ const initialEvents = [
 ];
 
 export default function Dashboard() {
-  const [tasks, setTasks] = useState(initialTasks);
+  const { user } = useAuth();
+  const taskKey = `dayflow_tasks_${user?.id || "guest"}`;
+  const [tasks, setTasks] = useSavedState(taskKey, initialTasks);
   const [events] = useState(initialEvents);
   const [showTaskForm, setShowTaskForm] = useState(false);
   const [newTask, setNewTask] = useState("");
