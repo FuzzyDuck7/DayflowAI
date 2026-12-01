@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import { supabase } from "../lib/supabase";
+import { missingSupabaseVariables, supabase } from "../lib/supabase";
 import { AuthContext } from "./AuthContextValue";
 
 export function AuthProvider({ children }) {
@@ -8,6 +8,10 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (!supabase) {
+      return undefined;
+    }
+
     let mounted = true;
 
     supabase.auth.getSession()
@@ -40,6 +44,10 @@ export function AuthProvider({ children }) {
   }, []);
 
   async function signup(email, password, name) {
+    if (!supabase) {
+      throw new Error("Supabase is not configured.");
+    }
+
     return supabase.auth.signUp({
       email,
       password,
@@ -50,6 +58,10 @@ export function AuthProvider({ children }) {
   }
 
   async function login(email, password) {
+    if (!supabase) {
+      throw new Error("Supabase is not configured.");
+    }
+
     return supabase.auth.signInWithPassword({
       email,
       password,
@@ -57,7 +69,35 @@ export function AuthProvider({ children }) {
   }
 
   async function logout() {
+    if (!supabase) {
+      throw new Error("Supabase is not configured.");
+    }
+
     return supabase.auth.signOut();
+  }
+
+  if (missingSupabaseVariables.length > 0) {
+    return (
+      <div className="setup-screen" role="alert">
+        <main className="setup-card">
+          <h1>DAYFLOW AI needs configuration</h1>
+          <p>
+            The app is online, but its Supabase connection is not configured.
+            Add the following environment variables to the Vercel project and
+            redeploy:
+          </p>
+          <ul>
+            {missingSupabaseVariables.map((variable) => (
+              <li key={variable}><code>{variable}</code></li>
+            ))}
+          </ul>
+          <p className="setup-help">
+            In Vercel, open <strong>Project Settings → Environment Variables</strong>
+            and add them for Production.
+          </p>
+        </main>
+      </div>
+    );
   }
 
   return (

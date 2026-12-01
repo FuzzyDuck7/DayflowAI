@@ -5,11 +5,11 @@ const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabasePublishableKey =
   import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
-if (!supabaseUrl || !supabasePublishableKey) {
-  throw new Error("Supabase environment variables are missing.");
-}
+export const missingSupabaseVariables = [
+  !supabaseUrl && "VITE_SUPABASE_URL",
+  !supabasePublishableKey && "VITE_SUPABASE_PUBLISHABLE_KEY",
+].filter(Boolean);
 
-export const supabase = createClient(
-  supabaseUrl,
-  supabasePublishableKey
-);
+export const supabase = missingSupabaseVariables.length
+  ? null
+  : createClient(supabaseUrl, supabasePublishableKey);
